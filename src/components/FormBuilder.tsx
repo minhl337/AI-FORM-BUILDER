@@ -25,7 +25,6 @@ interface FormData {
 interface FormBuilderProps {
   onSave: (formData: FormData) => void
   loading: boolean
-  initialData?: FormData
 }
 
 const FIELD_TYPES = [
@@ -41,24 +40,18 @@ const FIELD_TYPES = [
   { value: "URL", label: "URL" },
 ]
 
-export default function FormBuilder({
-  onSave,
-  loading,
-  initialData,
-}: FormBuilderProps) {
-  const [formData, setFormData] = useState<FormData>(
-    initialData || {
-      title: "",
-      description: "",
-      sections: [
-        {
-          id: "1",
-          title: "Section 1",
-          fields: [],
-        },
-      ],
-    }
-  )
+export default function FormBuilder({ onSave, loading }: FormBuilderProps) {
+  const [formData, setFormData] = useState<FormData>({
+    title: "",
+    description: "",
+    sections: [
+      {
+        id: "1",
+        title: "Section 1",
+        fields: [],
+      },
+    ],
+  })
   const [aiPrompt, setAiPrompt] = useState("")
   const [aiLoading, setAiLoading] = useState(false)
 
@@ -457,13 +450,7 @@ export default function FormBuilder({
           disabled={loading || !formData.title}
           className="bg-indigo-600 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
         >
-          {loading
-            ? initialData
-              ? "Saving..."
-              : "Creating..."
-            : initialData
-            ? "Save Form"
-            : "Create Form"}
+          {loading ? "Creating..." : "Create Form"}
         </button>
       </div>
     </form>

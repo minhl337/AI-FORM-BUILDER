@@ -50,7 +50,6 @@ export async function POST(
       const submission = await tx.submission.create({
         data: {
           formId: form.id,
-          formVersion: form.version,
         },
       })
 

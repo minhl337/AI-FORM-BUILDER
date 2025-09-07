@@ -135,12 +135,6 @@ export default function AdminDashboard() {
                       >
                         View Submissions ({form._count.submissions})
                       </Link>
-                      <Link
-                        href={`/admin/forms/${form.id}/edit`}
-                        className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded text-sm"
-                      >
-                        Edit
-                      </Link>
                       <button
                         onClick={() => deleteForm(form.id)}
                         className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm"

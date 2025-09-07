@@ -49,7 +49,6 @@ export async function GET(
     return NextResponse.json({
       submissions,
       currentForm: form,
-      currentVersion: form.version,
     })
   } catch (error) {
     console.error("Error fetching submissions:", error)

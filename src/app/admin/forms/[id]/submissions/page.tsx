@@ -17,7 +17,6 @@ interface Response {
 interface Submission {
   id: string
   createdAt: string
-  formVersion: number
   responses: Response[]
 }
 
@@ -41,14 +40,12 @@ interface Form {
   id: string
   title: string
   description: string | null
-  version: number
   sections: Section[]
 }
 
 export default function FormSubmissionsPage() {
   const [form, setForm] = useState<Form | null>(null)
   const [submissions, setSubmissions] = useState<Submission[]>([])
-  const [currentVersion, setCurrentVersion] = useState<number>(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const router = useRouter()
@@ -68,7 +65,6 @@ export default function FormSubmissionsPage() {
         const data = await response.json()
         setForm(data.currentForm)
         setSubmissions(data.submissions)
-        setCurrentVersion(data.currentVersion)
       } else {
         setError("Failed to load data")
       }
@@ -77,11 +73,6 @@ export default function FormSubmissionsPage() {
     } finally {
       setLoading(false)
     }
-  }
-
-  // Helper function to check if a field has changed
-  const isFieldChanged = (submission: Submission) => {
-    return submission.formVersion < currentVersion
   }
 
   if (loading) {
@@ -158,12 +149,6 @@ export default function FormSubmissionsPage() {
                       <h3 className="text-md font-medium text-gray-900">
                         Submission #{submissions.length - index}
                       </h3>
-                      {submission.formVersion < currentVersion && (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-                          Form Changed (v{submission.formVersion} → v
-                          {currentVersion})
-                        </span>
-                      )}
                     </div>
                     <span className="text-sm text-gray-500">
                       {new Date(submission.createdAt).toLocaleString()}
@@ -171,41 +156,29 @@ export default function FormSubmissionsPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {submission.responses.map((response) => {
-                      const isChanged = isFieldChanged(submission)
-                      return (
-                        <div
-                          key={response.id}
-                          className={`border rounded-lg p-4 ${
-                            isChanged
-                              ? "border-orange-300 bg-orange-50"
-                              : "border-gray-200"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between mb-2">
-                            <h4 className="text-sm font-medium text-gray-700">
-                              {response.field.label}
-                            </h4>
-                            {isChanged && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-orange-200 text-orange-800">
-                                Changed
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-sm text-gray-900">
-                            {response.field.type === "CHECKBOX"
-                              ? response.value === "true"
-                                ? "Yes"
-                                : "No"
-                              : response.value || (
-                                  <span className="text-gray-400 italic">
-                                    No response
-                                  </span>
-                                )}
-                          </div>
+                    {submission.responses.map((response) => (
+                      <div
+                        key={response.id}
+                        className="border border-gray-200 rounded-lg p-4"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="text-sm font-medium text-gray-700">
+                            {response.field.label}
+                          </h4>
                         </div>
-                      )
-                    })}
+                        <div className="text-sm text-gray-900">
+                          {response.field.type === "CHECKBOX"
+                            ? response.value === "true"
+                              ? "Yes"
+                              : "No"
+                            : response.value || (
+                                <span className="text-gray-400 italic">
+                                  No response
+                                </span>
+                              )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ))}
