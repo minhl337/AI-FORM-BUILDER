@@ -148,66 +148,89 @@ export default function FormBuilder({ onSave, loading }: FormBuilderProps) {
         body: JSON.stringify({ prompt: aiPrompt }),
       })
 
-      if (response.ok) {
-        const data = await response.json()
-        if (data.success && data.generated) {
-          // Convert AI response to our form structure
-          const generatedSections = data.generated.sections.map(
-            (
-              section: {
-                title: string
-                fields: Array<{
+      const data = await response.json()
+
+      if (response.ok && data.success && data.generated) {
+        // Convert AI response to our form structure
+        const generatedSections = data.generated.sections.map(
+          (
+            section: {
+              title: string
+              fields: Array<{
+                label: string
+                type: string
+                required?: boolean
+                placeholder?: string
+              }>
+            },
+            index: number
+          ) => ({
+            id: Date.now().toString() + index,
+            title: section.title,
+            fields: section.fields.map(
+              (
+                field: {
                   label: string
                   type: string
                   required?: boolean
                   placeholder?: string
-                }>
-              },
-              index: number
-            ) => ({
-              id: Date.now().toString() + index,
-              title: section.title,
-              fields: section.fields.map(
-                (
-                  field: {
-                    label: string
-                    type: string
-                    required?: boolean
-                    placeholder?: string
-                  },
-                  fieldIndex: number
-                ) => ({
-                  id: Date.now().toString() + index + fieldIndex,
-                  label: field.label,
-                  type: field.type,
-                  required: field.required || false,
-                  placeholder: field.placeholder || "",
-                  order: fieldIndex,
-                })
-              ),
-            })
-          )
-
-          setFormData({
-            ...formData,
-            sections: generatedSections,
+                },
+                fieldIndex: number
+              ) => ({
+                id: Date.now().toString() + index + fieldIndex,
+                label: field.label,
+                type: field.type,
+                required: field.required || false,
+                placeholder: field.placeholder || "",
+                order: fieldIndex,
+              })
+            ),
           })
+        )
 
-          if (!formData.title) {
-            setFormData((prev) => ({
-              ...prev,
-              title: aiPrompt,
-              sections: generatedSections,
-            }))
-          }
+        setFormData({
+          ...formData,
+          sections: generatedSections,
+        })
+
+        if (!formData.title) {
+          setFormData((prev) => ({
+            ...prev,
+            title: aiPrompt,
+            sections: generatedSections,
+          }))
         }
+
+        // Clear the prompt after successful generation
+        setAiPrompt("")
+
+        // Show success message
+        alert(
+          "Form generated successfully! You can now modify the sections and fields as needed."
+        )
       } else {
-        const error = await response.json()
-        alert(error.error || "Failed to generate form with AI")
+        // Handle different types of errors
+        if (response.status === 500 && data.error?.includes("API key")) {
+          alert(
+            "OpenAI API key is not configured. Please contact your administrator."
+          )
+        } else if (response.status === 429) {
+          alert(
+            "AI service is temporarily unavailable due to rate limits. Please try again in a few minutes."
+          )
+        } else if (response.status === 402 || data.error?.includes("quota")) {
+          alert(
+            "OpenAI account quota exceeded. Please add credits to your OpenAI account to continue using AI generation."
+          )
+        } else {
+          alert(
+            data.error || "Failed to generate form with AI. Please try again."
+          )
+        }
       }
     } catch (error) {
       console.error("Error generating with AI:", error)
-      alert("Failed to generate form with AI")
+      alert("Network error. Please check your connection and try again.")
     } finally {
       setAiLoading(false)
     }
